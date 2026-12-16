@@ -793,15 +793,12 @@ require '../bd.php';
         include('ModalCrear.php');
 
         // 1. Definimos los filtros (solo la parte del WHERE)
-        $where = "  WHERE pendientes.Tipo IN ('Ova y Otros', 'Anime') 
-                        AND pendientes.ID > 1 
-                    ORDER BY 
-                       secuencia_intercalado ASC, 
-                    -- Va a buscar a la tabla qué tipo debe ir primero
-                    CASE WHEN pendientes.Tipo = (SELECT valor FROM configuracion_pendientes WHERE clave = 'proximo_primero') THEN 1 ELSE 2 END ASC, 
-                    pendientes.Pendientes ASC, 
-                    pendientes.ID ASC;";
-
+        $where = "  WHERE pendientes.ID > 1 
+            ORDER BY 
+               secuencia_intercalado ASC, 
+               CASE WHEN pendientes.Tipo = (SELECT valor FROM configuracion_pendientes WHERE clave = 'proximo_primero') THEN 1 ELSE 2 END ASC, 
+               pendientes.Pendientes ASC, 
+               pendientes.ID ASC;";
         if (isset($_GET['borrar'])) {
             $where =  " WHERE 
                              pendientes.ID > 1

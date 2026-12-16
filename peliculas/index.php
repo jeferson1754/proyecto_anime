@@ -777,25 +777,17 @@ $año = date("Y");
         <?php include('ModalCrear.php');  ?>
         <?php
 
-        $where = "WHERE ";
+        $where = "";
+        $order = "DESC";
 
         if (isset($_GET['pendientes'])) {
-
-            $where .= " peliculas.Estado='Pendiente' AND";
+            $where = "WHERE peliculas.Estado = 'Pendiente'";
             $order = "ASC";
         } else if (isset($_GET['link'])) {
-            // Agregamos paréntesis para que el OR no rompa el filtro principal
-            $where .= " (peliculas.Link = '' OR peliculas.Estado_link !='Correcto') AND";
-            $order = "DESC";
-        } elseif (isset($_GET['borrar'])) {
-            $where = "WHERE";
-            $order = "DESC";
-        } else {
-            $where = "WHERE";
+            $where = "WHERE (peliculas.Link = '' OR peliculas.Estado_link != 'Correcto')";
             $order = "DESC";
         }
 
-        $where .= " (peliculas.ID_Anime IS NULL OR peliculas.ID_Anime = 0 OR anime.Estado = 'Finalizado')"; // Solo mostrar películas independientes por defecto
         ?>
 
         <!-- Tabla de Animes -->
