@@ -14,7 +14,10 @@ $peli           = $_POST['peli'];
 $estado         = $_POST['estado'];
 $fecha          = $_POST['fecha'];
 $tempo           = $_POST['temp'];
-$link           = $_POST['link'];
+$link = $_POST['link'] ?? 'index.php';
+if (is_array($link) || trim((string)$link) === '') {
+    $link = 'index.php';
+}
 $op             = $_POST['op'];
 $ed             = $_POST['ed'];
 $op1             = $_POST['op_total'];
@@ -35,19 +38,31 @@ function Swal($icon, $title, $location)
 
 function InfoSwal($title, $id_eliminados, $post_data)
 {
-    // Convertimos todos los datos actuales de $_POST a inputs ocultos de HTML
     $inputs_ocultos = '';
-    foreach ($post_data as $key => $value) {
-        // Ignoramos si ya venía un forzar_insercion previo
-        if ($key !== 'forzar_insercion') {
-            $inputs_ocultos .= '<input type="hidden" name="' . htmlspecialchars($key) . '" value="' . htmlspecialchars($value) . '">';
+
+    // Función recursiva para soportar tanto valores simples como arrays (ej. relaciones[id][])
+    $construirInputs = function ($datos, $prefijo = '') use (&$construirInputs, &$inputs_ocultos) {
+        foreach ($datos as $key => $value) {
+            if ($prefijo === '' && $key === 'forzar_insercion') {
+                continue;
+            }
+            $nombreCampo = ($prefijo === '') ? $key : $prefijo . '[' . $key . ']';
+
+            if (is_array($value)) {
+                $construirInputs($value, $nombreCampo);
+            } else {
+                $inputs_ocultos .= '<input type="hidden" name="' . htmlspecialchars((string)$nombreCampo, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8') . '">';
+            }
         }
-    }
-    // Añadimos el input que le da permiso a PHP de ignorar el aviso e insertar directamente
+    };
+
+    $construirInputs($post_data);
+
+    // Permiso para ignorar el aviso e insertar directamente
     $inputs_ocultos .= '<input type="hidden" name="forzar_insercion" value="1">';
 
     echo '
-    <form id="form_forzar_insercion" method="POST" action="' . $_SERVER['PHP_SELF'] . '">
+    <form id="form_forzar_insercion" method="POST" action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '">
         ' . $inputs_ocultos . '
     </form>
 
@@ -60,10 +75,8 @@ function InfoSwal($title, $id_eliminados, $post_data)
         cancelButtonText: "No quiero ocuparlos"
     }).then((result) => {
         if (result.isConfirmed) {
-            // Si quiere ocuparlos, va a la página de eliminados
-            window.location.href = "./update_eliminados_emision.php?variable=" + encodeURIComponent("' . urlencode($id_eliminados) . '");
+            window.location.href = "./update_eliminados_emision.php?variable=" + encodeURIComponent(' . json_encode((string)$id_eliminados) . ');
         } else {
-            // Si NO quiere ocuparlos, enviamos el formulario oculto manteniendo TODO el POST vivo
             document.getElementById("form_forzar_insercion").submit();
         }
     });

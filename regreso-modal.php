@@ -1,14 +1,16 @@
 <?php
+// Aseguramos que $estado sea siempre texto antes de armar el enlace
+$estado_filtro = is_string($estado ?? '') ? $estado : '';
+
 if (isset($_GET['borrar'])) {
    $link = "./?estado=&accion=Filtro&borrar=";
-   echo "<input type='hidden' name='link' value='$link'>";
 } else if (isset($_GET['filtrar'])) {
-   $link = "./?estado=$estado&accion=Filtro&filtrar=";
-   echo "<input type='hidden' name='link' value='$link'>";
+   $link = "./?estado=" . urlencode($estado_filtro) . "&accion=Filtro&filtrar=";
 } else if (isset($_GET['buscar'])) {
-   $link = "./?busqueda_anime=$busqueda&estado=$estado&temporada=$temporada&buscar=";
-   echo "<input type='hidden' name='link' value='$link'>";
+   $link = "./?busqueda_anime=" . urlencode($busqueda ?? '') . "&estado=" . urlencode($estado_filtro) . "&temporada=" . urlencode($temporada ?? '') . "&buscar=";
 } else {
    $link = "./";
-   echo "<input type='hidden' name='link' value='$link'>";
 }
+
+echo "<input type='hidden' name='link' value='" . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . "'>";
+?>

@@ -78,10 +78,10 @@
 
                   // Mostrar las opciones de los estados disponibles
                   if ($estados) {
-                    foreach ($estados as $estado) {
-                      echo "<option value='{$estado['Estado']}' " .
-                        ($estado['Estado'] === $mostrar['Estado'] ? 'selected' : '') .
-                        ">{$estado['Estado']}</option>";
+                    foreach ($estados as $fila_estado) {
+                      echo "<option value='{$fila_estado['Estado']}' " .
+                        ($fila_estado['Estado'] === $mostrar['Estado'] ? 'selected' : '') .
+                        ">{$fila_estado['Estado']}</option>";
                     }
                   } else {
                     echo "<option value=''>No hay estados disponibles</option>";
