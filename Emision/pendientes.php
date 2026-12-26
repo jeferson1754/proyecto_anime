@@ -95,7 +95,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             }
 
             .table td:before {
-
                 font-weight: 600;
             }
 
@@ -107,20 +106,13 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             .action-buttons {
                 width: 100%;
                 justify-content: flex-start;
-                /* Alineación hacia el inicio de la columna */
                 flex-direction: column;
-                /* Apila los botones verticalmente */
             }
 
             .action-button {
                 height: 35px;
-                /* Los botones ocupan todo el ancho disponible */
                 justify-content: center;
-                /* Centra los botones dentro de su contenedor */
-
-                /* Asegura que el contenido dentro del botón esté alineado correctamente */
             }
-
 
             .custom-table thead th {
                 border: none;
@@ -205,7 +197,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             font-size: 1rem;
         }
 
-        /* Estilos específicos para cada botón */
         .btn-custom.btn-primary {
             background: linear-gradient(135deg, #2196F3, #1976D2);
             color: white;
@@ -231,7 +222,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             color: white;
         }
 
-        /* Efectos hover específicos */
         .btn-custom.btn-primary:hover {
             background: linear-gradient(135deg, #1976D2, #1565C0);
         }
@@ -252,7 +242,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             background: linear-gradient(135deg, #43A047, #388E3C);
         }
 
-        /* Responsive */
         @media (max-width: 768px) {
             .button-group {
                 padding: 0.75rem;
@@ -268,7 +257,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             }
         }
 
-        /* Animación de ripple */
         .btn-custom {
             position: relative;
             overflow: hidden;
@@ -381,7 +369,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             max-width: 200px;
         }
 
-        /* Mobile Optimizations */
         @media (max-width: 768px) {
             .main-container {
                 padding: 0 0.75rem;
@@ -410,7 +397,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             }
         }
 
-        /* DataTables Customization */
         .dataTables_wrapper .dataTables_filter {
             margin-bottom: 1rem;
         }
@@ -567,7 +553,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
             display: none !important;
         }
 
-        /* Responsive adjustments */
         @media (max-width: 768px) {
             .modal-dialog {
                 margin: 0.5rem;
@@ -669,8 +654,6 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
         } else if (isset($_GET['faltantes'])) {
             $where = "WHERE emision.Faltantes > emision.Capitulos AND anime.Estado = 'Viendo' AND emision.ID > 1 GROUP BY emision.ID";
         }
-
-
         ?>
 
         <!-- Tabla de Anime -->
@@ -683,6 +666,7 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
                             <th>Progreso</th>
                             <th>Estado</th>
                             <th>Día</th>
+                            <th>Tipo</th>
                             <th>Duración</th>
                             <th>Acciones</th>
                         </tr>
@@ -705,7 +689,8 @@ $id_anime_ciclo = $anime_ciclo_actual ? (int)$anime_ciclo_actual['ID_Anime'] : 0
     CONVERT(anime.Nombre USING utf8mb4) COLLATE utf8mb4_general_ci AS Nombre,
     MAX(op.Ano) AS Ano,
     CONVERT(MAX(op.Temporada_Emision) USING utf8mb4) COLLATE utf8mb4_general_ci AS Temporada_Emision,
-    CONVERT('' USING utf8mb4) COLLATE utf8mb4_general_ci AS Link
+    CONVERT('' USING utf8mb4) COLLATE utf8mb4_general_ci AS Link,
+    CONVERT('Emision' USING utf8mb4) COLLATE utf8mb4_general_ci AS Origen
 FROM `emision`
 INNER JOIN anime ON emision.ID_Anime = anime.id 
 LEFT JOIN op ON op.ID_Anime = anime.id                        
@@ -729,7 +714,8 @@ SELECT
     CONVERT(anime.Nombre USING utf8mb4) COLLATE utf8mb4_general_ci AS Nombre,
     MAX(op.Ano) AS Ano,
     CONVERT(MAX(op.Temporada_Emision) USING utf8mb4) COLLATE utf8mb4_general_ci AS Temporada_Emision,
-    CONVERT(COALESCE(pendientes.Link, '') USING utf8mb4) COLLATE utf8mb4_general_ci AS Link
+    CONVERT(COALESCE(pendientes.Link, '') USING utf8mb4) COLLATE utf8mb4_general_ci AS Link,
+    CONVERT('Ciclo' USING utf8mb4) COLLATE utf8mb4_general_ci AS Origen
 FROM anime
 INNER JOIN pendientes ON anime.id = pendientes.ID_Anime
 LEFT JOIN op ON op.ID_Anime = anime.id
@@ -755,7 +741,8 @@ SELECT
     CONVERT(CONCAT_WS(' ', anime.Nombre, peliculas.Nombre) USING utf8mb4) COLLATE utf8mb4_general_ci AS Nombre,
     NULL AS Ano,
     NULL AS Temporada_Emision,
-    CONVERT(COALESCE(peliculas.Link, '') USING utf8mb4) COLLATE utf8mb4_general_ci AS Link
+    CONVERT(COALESCE(peliculas.Link, '') USING utf8mb4) COLLATE utf8mb4_general_ci AS Link,
+    CONVERT('Pelicula' USING utf8mb4) COLLATE utf8mb4_general_ci AS Origen
 FROM peliculas
 LEFT JOIN anime ON peliculas.ID_Anime = anime.id
 WHERE peliculas.Estado = 'Viendo'
@@ -768,21 +755,25 @@ ORDER BY Nombre ASC";
 
                         while ($mostrar = mysqli_fetch_array($result)) {
                             // --- NUEVA LÓGICA PARA EL OPENING ---
-
-                            // Inicializamos asumiendo que no tiene opening NUEVO para esta temporada
                             $tieneOpeningCurrentSeason = false;
 
                             if ($mostrar['Ano'] == $año_actual && $mostrar['Temporada_Emision'] == $temporada_actual) {
                                 $tieneOpeningCurrentSeason = true;
                             } else {
-                                // Si entra aquí, significa que tiene un opening en la base de datos, pero es VIEJO (de una temporada pasada)
                                 $tieneOpeningCurrentSeason = false;
                             }
 
                             // Verificar si este anime es el anime actual del ciclo
                             $es_anime_ciclo = ($id_anime_ciclo > 0 && (int)$mostrar['ID_Anime'] === $id_anime_ciclo);
 
-                            // ------------------------------------
+                            // Origen / Tipo
+                            $origen_val = $mostrar['Origen'] ?? 'Emision';
+                            $badge_origen = 'bg-primary';
+                            if ($origen_val === 'Ciclo') {
+                                $badge_origen = 'bg-warning text-dark';
+                            } elseif ($origen_val === 'Pelicula') {
+                                $badge_origen = 'bg-info text-dark';
+                            }
 
                             if ($mostrar['Totales'] > 0) {
                                 $faltantes = $mostrar['Faltantes'] - $mostrar['Capitulos'];
@@ -792,7 +783,7 @@ ORDER BY Nombre ASC";
                                 $porcentaje = 0;
                             }
                         ?>
-                            <tr>
+                            <tr data-origen="<?php echo htmlspecialchars($origen_val); ?>">
                                 <td class="fw-500">
                                     <?php if (!empty($mostrar['Link'])): ?>
                                         <a href="<?php echo htmlspecialchars($mostrar['Link']); ?>" class="text-decoration-none text-dark">
@@ -820,7 +811,7 @@ ORDER BY Nombre ASC";
                                     // --- 2. Lógica para la alerta de Descargados Pendientes (Puntito Naranjo) ---
                                     $descargados    = intval($mostrar['Descargados'] ?? 0);
                                     $no_descargados = intval($mostrar['No_Descargados'] ?? 0);
-                                    $faltantes_descarga      = $descargados - $no_descargados;
+                                    $faltantes_descarga = $descargados - $no_descargados;
                                     ?>
 
                                     <!-- Renderizado de Alerta: Sin OP -->
@@ -833,7 +824,6 @@ ORDER BY Nombre ASC";
                                     <!-- Renderizado de Alerta: Descargados Pendientes (Puntito Naranjo) -->
                                     <?php if ($faltantes_descarga != 0): ?>
                                         <?php
-                                        // Cambia el color si es positivo o negativo
                                         $bg_badge = ($faltantes_descarga > 0) ? 'bg-warning text-dark' : 'bg-danger text-white';
                                         $dot_color = ($faltantes_descarga > 0) ? '#fd7e14' : '#dc3545';
                                         $texto_signo = ($faltantes_descarga > 0) ? "+{$faltantes_descarga}" : $faltantes_descarga;
@@ -869,6 +859,11 @@ ORDER BY Nombre ASC";
                                     </span>
                                 </td>
                                 <td><span class="day-badge"><?php echo $mostrar['Dia'] ?></span></td>
+                                <td>
+                                    <span class="badge <?php echo $badge_origen; ?>">
+                                        <?php echo htmlspecialchars($origen_val); ?>
+                                    </span>
+                                </td>
                                 <td><?php echo substr($mostrar['Duracion'], 3); ?> min</td>
                                 <td data-label="Acciones">
                                     <div class="action-buttons">
@@ -934,7 +929,6 @@ ORDER BY Nombre ASC";
             filterSection.style.display = filterSection.style.display === "none" ? "block" : "none";
         }
 
-        // Tu código existente para el botón de marcar todos como vistos
         document.getElementById('miBoton').addEventListener('click', function() {
             Swal.fire({
                 icon: 'info',
@@ -951,20 +945,18 @@ ORDER BY Nombre ASC";
                         title: 'Mensaje importante',
                         text: 'Serás redirigido en 3 segundos...',
                         icon: 'warning',
-                        showConfirmButton: false, // Oculta los botones
-                        timer: 3000, // Tiempo en milisegundos (5 segundos en este caso)
+                        showConfirmButton: false,
+                        timer: 3000,
                         timerProgressBar: true,
                         allowOutsideClick: false,
                         onBeforeOpen: () => {
                             Swal.showLoading();
                         },
                         onClose: () => {
-                            // Redirige a otra página después de que termine el temporizador
                             window.location.href = 'vistos.php';
                         }
                     });
 
-                    // Redirige a otra página después de 5 segundos incluso si el usuario no cierra la alerta
                     setTimeout(() => {
                         window.location.href = 'vistos.php';
                     }, 3000);
@@ -974,6 +966,5 @@ ORDER BY Nombre ASC";
     </script>
 </body>
 
-
-
 </html>
+
